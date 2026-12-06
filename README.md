@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Pandarinadh-CH/sc-integrate-nf/actions/workflows/ci.yml/badge.svg)](https://github.com/Pandarinadh-CH/sc-integrate-nf/actions/workflows/ci.yml)
 
-A small, reproducible [Nextflow](https://www.nextflow.io/) DSL2 pipeline for single-cell RNA-seq: per-sample quality control, Harmony batch integration, Leiden clustering and marker-gene detection. Every step runs in a container, so the same command works on a laptop, in GitHub Actions and on a SLURM cluster.
+A small, reproducible [Nextflow](https://www.nextflow.io/) DSL2 pipeline for single-cell RNA-seq: per-sample quality control, Harmony batch integration, Leiden clustering, marker-gene detection and pseudobulk aggregation. Every step runs in a container, so the same command works on a laptop, in GitHub Actions and on a SLURM cluster.
 
 ## Pipeline
 
@@ -13,6 +13,8 @@ flowchart LR
     Q1 --> I[INTEGRATE<br/>normalize · HVG · PCA<br/>Harmony · UMAP · Leiden]
     Q2 --> I
     I --> M[MARKERS<br/>Wilcoxon per cluster]
+    I --> P[PSEUDOBULK<br/>raw counts per sample × cluster]
+    I --> P[PSEUDOBULK<br/>raw counts per sample × cluster]
 ```
 
 | Step | What it does | Runs |
@@ -20,6 +22,8 @@ flowchart LR
 | `QC` | Reads a 10x `.h5` matrix, computes genes, UMIs and % mitochondrial counts per cell, plots them with the cut-offs, and filters low-quality cells | Once per sample, in parallel |
 | `INTEGRATE` | Merges samples, normalizes, picks highly variable genes, runs PCA, corrects batch effects with Harmony, then builds before/after UMAPs and Leiden clusters | Once, after every sample finishes QC |
 | `MARKERS` | Ranks marker genes for every cluster (Wilcoxon) and draws a dot plot | Once |
+| `PSEUDOBULK` | Adds up raw counts for every sample and cluster into a genes × groups table, ready for DESeq2 or edgeR | Once, next to MARKERS |
+| `PSEUDOBULK` | Adds up raw counts for every sample and cluster into a genes × groups table, ready for DESeq2 or edgeR | Once, next to MARKERS |
 
 ## Quick start
 
@@ -64,7 +68,9 @@ nextflow run main.nf -profile docker --input my_samplesheet.csv
 results/
 ├── qc/            per-sample QC plots and qc_summary.csv (cells before/after filtering)
 ├── integration/   integrated.h5ad and umap_integration.png
-└── markers/       markers_all.csv, markers_top.csv and markers_dotplot.png
+├── markers/       markers_all.csv, markers_top.csv and markers_dotplot.png
+└── pseudobulk/    pseudobulk_counts.csv (raw counts, genes × sample_cluster groups)
+└── pseudobulk/    pseudobulk_counts.csv (raw counts, genes × sample_cluster groups)
 ```
 
 `integrated.h5ad` keeps raw counts in `layers["counts"]`, log-normalized values in `X`, both UMAPs in `obsm` and cluster labels in `obs["leiden"]`.
