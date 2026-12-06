@@ -84,10 +84,13 @@ results/
 Profiles combine, so the same pipeline runs on HPC with Apptainer/Singularity and SLURM:
 
 ```bash
-sbatch run_explorer.sh   # Northeastern Explorer example; change the partition for other clusters
+sbatch run_explorer.sh           # Northeastern Explorer example; change the partition for other clusters
+sbatch run_explorer.sh -resume   # continue a run that stopped part-way
 ```
 
 Nextflow submits each step as its own SLURM job; the small head job only coordinates them.
+
+Tested on the Explorer cluster at Northeastern University (SLURM + Apptainer). Its pseudobulk counts matched the Docker run in GitHub Codespaces.
 
 ## Software
 

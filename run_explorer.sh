@@ -18,4 +18,4 @@ export PATH="$HOME/.local/bin:$PATH"
 # Keep converted Apptainer images in one cache so later runs reuse them
 export NXF_SINGULARITY_CACHEDIR="${HOME}/nf-singularity-cache"
 
-nextflow run main.nf -profile test,singularity,slurm
+nextflow run main.nf -profile test,singularity,slurm "$@"
