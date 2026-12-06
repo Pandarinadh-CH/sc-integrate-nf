@@ -1,0 +1,10 @@
+# Nextflow run files
+work/
+results/
+.nextflow/
+.nextflow.log*
+sc-integrate-nf_*.log
+
+# Python and OS clutter
+__pycache__/
+.DS_Store
