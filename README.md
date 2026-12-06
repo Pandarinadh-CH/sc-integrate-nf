@@ -14,6 +14,7 @@ flowchart LR
     Q2 --> I
     I --> M[MARKERS<br/>Wilcoxon per cluster]
     I --> P[PSEUDOBULK<br/>raw counts per sample × cluster]
+    I --> P[PSEUDOBULK<br/>raw counts per sample × cluster]
 ```
 
 | Step | What it does | Runs |
@@ -21,6 +22,7 @@ flowchart LR
 | `QC` | Reads a 10x `.h5` matrix, computes genes, UMIs and % mitochondrial counts per cell, plots them with the cut-offs, and filters low-quality cells | Once per sample, in parallel |
 | `INTEGRATE` | Merges samples, normalizes, picks highly variable genes, runs PCA, corrects batch effects with Harmony, then builds before/after UMAPs and Leiden clusters | Once, after every sample finishes QC |
 | `MARKERS` | Ranks marker genes for every cluster (Wilcoxon) and draws a dot plot | Once |
+| `PSEUDOBULK` | Adds up raw counts for every sample and cluster into a genes × groups table, ready for DESeq2 or edgeR | Once, next to MARKERS |
 | `PSEUDOBULK` | Adds up raw counts for every sample and cluster into a genes × groups table, ready for DESeq2 or edgeR | Once, next to MARKERS |
 
 ## Quick start
@@ -67,6 +69,7 @@ results/
 ├── qc/            per-sample QC plots and qc_summary.csv (cells before/after filtering)
 ├── integration/   integrated.h5ad and umap_integration.png
 ├── markers/       markers_all.csv, markers_top.csv and markers_dotplot.png
+└── pseudobulk/    pseudobulk_counts.csv (raw counts, genes × sample_cluster groups)
 └── pseudobulk/    pseudobulk_counts.csv (raw counts, genes × sample_cluster groups)
 ```
 
